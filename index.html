@@ -513,7 +513,7 @@ function cellLng(c) {
     const n = state.horizon;
     const sel = i => `<label class="block min-w-0">
         <span class="text-[11px] font-bold uppercase text-stone-500">Year ${i + 1}</span>
-        <select data-bl="${i}" aria-label="Current crop in year ${i + 1}" class="mt-0.5 w-full rounded-lg border-2 border-stone-300 bg-white px-2 py-1.5 text-sm font-semibold text-[#14532D] focus:outline-none focus:border-[#166534]">
+        <select id="baseCrop${i + 1}" name="baseCrop${i + 1}" data-bl="${i}" aria-label="Current crop in year ${i + 1}" class="mt-0.5 w-full rounded-lg border-2 border-stone-300 bg-white px-2 py-1.5 text-sm font-semibold text-[#14532D] focus:outline-none focus:border-[#166534]">
           ${crops.map(c => `<option value="${esc(c)}"${state.baselineCrops[i] === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
         </select></label>`;
     $('#baselineBox').innerHTML = `
