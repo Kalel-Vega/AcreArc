@@ -796,7 +796,7 @@ function cellLng(c) {
       : '';
 
     const header = isBase
-      ? `<div class="flex items-center justify-between gap-2 flex-wrap"><span class="text-xs font-extrabold uppercase tracking-wide text-[#B45309]">Your Current Routine (Baseline)</span>${basePill}</div>`
+      ? `<div class="text-xs font-extrabold uppercase tracking-wide text-[#B45309]">Your Current Routine (Baseline)</div>`
       : `<div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-extrabold uppercase tracking-wide text-[#166534]">Selected AI Rotation</span><span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${s.rank === 1 ? 'bg-[#D97706] text-white' : 'bg-[#E7E5E4] text-stone-800'}">${esc(rankTag(s))}</span></div>${diffTag}</div>`;
     let body = '';
     if (state.view === 'field') {
@@ -844,16 +844,13 @@ function cellLng(c) {
         </div>
         ${soilMatchBox(s)}`;
     }
-    const titleRow = isBase
-      ? `<h3 class="text-xl font-extrabold text-[#14532D] leading-snug mt-0.5">${esc(s.title)}</h3>
-         <div class="mt-1">${modeBadge(s)}</div>`
-      : `<div class="mt-1 flex items-start justify-between gap-3">
-           <div class="min-w-0">
-             <h3 class="text-xl font-extrabold text-[#14532D] leading-snug">${esc(s.title)}</h3>
-             <div class="mt-1">${modeBadge(s)}</div>
-           </div>
-           ${scorePill(s, true, isBase)}
-         </div>`;
+    const titleRow = `<div class="mt-1 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 class="text-xl font-extrabold text-[#14532D] leading-snug">${esc(s.title)}</h3>
+        <div class="mt-1">${modeBadge(s)}</div>
+      </div>
+      ${scorePill(s, true, isBase)}
+    </div>`;
     return `<div class="card p-4 sm:p-5 space-y-3 ${isBase ? '' : 'border-2 !border-[#166534]'}">
       <div>${header}
         ${titleRow}
