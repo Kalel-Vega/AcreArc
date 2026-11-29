@@ -703,10 +703,6 @@ function cellLng(c) {
     return `<span class="flex-none inline-flex items-baseline gap-1 rounded-xl ${s.rank === 1 ? 'bg-[#D97706]' : 'bg-[#14532D]'} text-white px-3 py-1.5 shadow-sm" aria-label="Score ${v == null ? 'not available' : v + ' out of 100'}">
       <span class="${big ? 'text-3xl' : 'text-2xl'} font-extrabold leading-none">${v == null ? '—' : v}</span><span class="text-sm font-bold opacity-90">/ 100</span></span>`;
   };
-    const v = isNum(s.matchScore) ? Math.round(s.matchScore) : null;
-    return `<span class="flex-none inline-flex items-baseline gap-1 rounded-xl ${s.rank === 1 ? 'bg-[#D97706]' : 'bg-[#14532D]'} text-white px-3 py-1.5 shadow-sm" aria-label="Score ${v == null ? 'not available' : v + ' out of 100'}">
-      <span class="${big ? 'text-3xl' : 'text-2xl'} font-extrabold leading-none">${v == null ? '—' : v}</span><span class="text-sm font-bold opacity-90">/ 100</span></span>`;
-  };
     const modeBadge = s => {
   if (!s.seasonalMode) return '';
   const tip = s.seasonalMode.includes('Summer')
