@@ -344,7 +344,7 @@
     { id: 'wet', label: 'Wet Year', icon: '🌧️', text: 'Above-average rain' }
   ];
   const SOURCES = {
-    yield: 'Expected harvest comes from a Random Forest trained on yields calibrated from GRDC / NSW DPI agronomic equations. Inputs: NASA POWER climate and ISRIC SoilGrids 2.0 soil properties across 784 grid points.',
+    yield: 'Estimated using Random Forest predicted yield multiplied by ABARES/GRDC Australian farm-gate reference grain prices (AUD/t) plus nitrogen fertilizer savings (~A$1.80/kg N). Inputs: NASA POWER climate and ISRIC SoilGrids 2.0 soil properties across 784 grid points.',
     confidence: 'Forecast confidence reflects how consistently the 100 decision trees in the Random Forest agree. Model built on NASA POWER + ISRIC SoilGrids 2.0 inputs with GRDC / NSW DPI calibration.',
     nitrogen: 'Nitrogen balance uses ISRIC SoilGrids 2.0 soil properties plus GRDC / NSW DPI rules for legume nitrogen credits and crop removal.',
     fit: 'Fit bars combine the model outputs with GRDC / NSW DPI rotation guidance, weighted by your four priority sliders.',
