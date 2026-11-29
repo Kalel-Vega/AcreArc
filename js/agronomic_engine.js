@@ -750,7 +750,11 @@
         (45 * (w.wProfit * profit + w.wWater * water + w.wSoil * soil + w.wErosion * erosion)) / 100
       );
       var matchScore = clamp(Math.round(rfPoints + soilPoints + priorityPoints), 0, 100);
-
+      
+      if (sm2.issues && sm2.issues.length > 0) {
+        matchScore = clamp(matchScore - 14, 0, 100);
+      }
+        
       sm2.scores = {
         profit: profit,
         water: water,
