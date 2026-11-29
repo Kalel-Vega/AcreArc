@@ -766,11 +766,11 @@ var advice = tips.length > 0
 
       var yieldRel = maxYield > 0 ? sm2.avgYield / maxYield : 0;
       var perf = 0.35 + 0.65 * yieldRel;
-      var rfPoints = Math.min(35, 35 * (0.6 * perf + 0.4 * (sm2.confidence / 100)));
+      var rfPoints = Math.min(40, 40 * (0.6 * perf + 0.4 * (sm2.confidence / 100)));
       var soilPoints = Math.min(20, 20 * soilFit(sm2, effectivePH));
       var priorityPoints = Math.min(
-        45,
-        (45 * (w.wProfit * profit + w.wWater * water + w.wSoil * soil + w.wErosion * erosion)) / 100
+        40,
+        (40 * (w.wProfit * profit + w.wWater * water + w.wSoil * soil + w.wErosion * erosion)) / 100
       );
       var matchScore = clamp(Math.round(rfPoints + soilPoints + priorityPoints), 0, 100);
       
