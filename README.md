@@ -65,3 +65,9 @@ AcreArc/
 ├── .gitignore
 ├── README.md                     # Project documentation
 └── index.html                    # Main UI (Field View, Data View, Map, 6 Dig Deeper Drawers)
+```
+---
+
+## Responsible AI & Agronomic Disclaimer
+AcreArc relies on regional (~250 m–500 m) satellite grid estimates and does not account for paddock-specific weeds, subsoil sodicity, frost pockets, machinery constraints, or forward grain contracts. AcreArc is a decision-support tool only. Always confirm with a local agronomist before changing your crop rotation.
+
