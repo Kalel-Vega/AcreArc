@@ -3,6 +3,7 @@
 # AcreArc — AI Crop Rotation Co-Pilot for Australia’s Murray–Darling Basin
 
 **Live Web App:** https://kalel-vega.github.io/AcreArc/
+
 **Source Repository:** https://github.com/Kalel-Vega/AcreArc
 
 AcreArc is an open-source, farmer-centered AI decision-support web application designed to help broadacre farmers in Australia’s Murray–Darling Basin choose climate-resilient, soil-compatible 2- and 3-year crop rotations. Adapted from a NASA Space Apps 2026 Challenge prototype (*Field Shift: Farm Adaptation*), AcreArc combines multi-source Earth observation data, an offline-trained Random Forest yield model, and transparent agronomic rules into a zero-backend web interface.
