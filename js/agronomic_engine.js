@@ -152,7 +152,7 @@
     Barley: [10, 45],
     Canola: [20, 55],
     Chickpea: [25, 65],
-    Lupin: [3, 20],
+    Lupin: [3, 28],
     'Field Pea': [15, 50],
     'Forage Sorghum': [25, 65]
   };
@@ -752,7 +752,8 @@
       var matchScore = clamp(Math.round(rfPoints + soilPoints + priorityPoints), 0, 100);
       
       if (sm2.issues && sm2.issues.length > 0) {
-        matchScore = clamp(matchScore - 14, 0, 100);
+        var cautionPenalty = sm2.issues.length === 1 ? 6 : 12;
+        matchScore = clamp(matchScore - cautionPenalty, 0, 100);
       }
         
       sm2.scores = {
