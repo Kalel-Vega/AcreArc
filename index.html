@@ -702,7 +702,17 @@ function cellLng(c) {
     return `<span class="flex-none inline-flex items-baseline gap-1 rounded-xl ${s.rank === 1 ? 'bg-[#D97706]' : 'bg-[#14532D]'} text-white px-3 py-1.5 shadow-sm" aria-label="Score ${v == null ? 'not available' : v + ' out of 100'}">
       <span class="${big ? 'text-3xl' : 'text-2xl'} font-extrabold leading-none">${v == null ? '—' : v}</span><span class="text-sm font-bold opacity-90">/ 100</span></span>`;
   };
-    const modeBadge = s => s.seasonalMode ? `<span title="Standard Australian broadacre cycle: sown in autumn (Apr–May) and harvested in early summer (Nov–Dec), followed by a summer stubble fallow that traps and stores rainfall deep in the soil for next year's crop. 'Winter + Summer Opportunity' adds a summer crop (such as Forage Sorghum) when subsoil moisture is high." class="inline-flex items-center gap-1 rounded-full bg-[#E0F2FE] border border-sky-300 text-sky-900 text-[11px] font-extrabold px-2.5 py-0.5 cursor-help">${esc(s.seasonalMode)} <span class="underline decoration-dotted opacity-80">?</span></span>` : '';
+    const modeBadge = s => {
+  if (!s.seasonalMode) return '';
+  const tip = s.seasonalMode.includes('Summer')
+    ? 'Combines standard autumn–spring winter cropping with an opportunistic summer crop (such as Forage Sorghum) when deep subsoil moisture is high.'
+    : 'Standard Australian broadacre cycle: sown in autumn (Apr–May) and harvested in early summer (Nov–Dec), followed by a summer stubble fallow that traps and stores rainfall deep in the soil for next year’s crop.';
+  return `<span class="relative inline-flex items-center gap-1.5 group cursor-help text-xs font-bold text-[#14532D] select-none" tabindex="0">
+    <span>${esc(s.seasonalMode)}</span>
+    <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-100 border border-amber-400 text-amber-800 text-[10px] font-extrabold leading-none">?</span>
+    <span role="tooltip" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute left-0 top-full mt-1.5 z-50 w-72 rounded-xl bg-[#14532D] text-white text-xs font-normal leading-relaxed p-3 shadow-xl border border-emerald-800">${esc(tip)}</span>
+  </span>`;
+};
   function renderChips() {
     const r = state.result;
     $('#s2Chips').innerHTML = `
