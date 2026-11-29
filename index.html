@@ -252,7 +252,14 @@
         </details>
         <details class="drawer rounded-xl border border-[#E4E0D0] bg-[#FBFAF5]">
           <summary class="flex items-center justify-between gap-3 p-3.5">
-            <span class="flex items-center gap-2.5 font-bold text-[#14532D]"><span class="step-badge !bg-[#D97706]">5</span> AI Ethics, Feature Importance &amp; Local Agronomist Check</span>
+            <span class="flex items-center gap-2.5 font-bold text-[#14532D]"><span class="step-badge !bg-[#D97706]">5</span> Australian Farm-Gate Price Assumptions</span>
+            <span class="chev text-[#166534]">▼</span>
+          </summary>
+          <div class="px-4 pb-4" id="bodyPrices"></div>
+        </details>
+        <details class="drawer rounded-xl border border-[#E4E0D0] bg-[#FBFAF5]">
+          <summary class="flex items-center justify-between gap-3 p-3.5">
+            <span class="flex items-center gap-2.5 font-bold text-[#14532D]"><span class="step-badge !bg-[#D97706]">6</span> AI Ethics, Feature Importance &amp; Local Agronomist Check</span>
             <span class="chev text-[#166534]">▼</span>
           </summary>
           <div class="px-4 pb-4" id="bodyEthics"></div>
@@ -983,6 +990,47 @@ function cellLng(c) {
       </div>
       <p class="text-xs text-stone-500 mt-2">pH used by the engine: <b>${fmt(ph, 1)}</b> (${soilSourceName()}).</p>`;
   }
+
+  function renderPrices() {
+    const el = $('#bodyPrices');
+    if (!el) return;
+    const enginePrices = (E() && E().CROP_PRICES) ? E().CROP_PRICES : {
+      'Wheat': 340,
+      'Barley': 305,
+      'Canola': 680,
+      'Chickpea': 760,
+      'Lupin': 410,
+      'Field Pea': 470,
+      'Faba Bean': 490,
+      'Forage Sorghum': 210
+    };
+    const entries = Object.entries(enginePrices);
+    const cards = entries.map(([crop, price]) => `
+      <div class="flex items-center justify-between rounded-xl border border-stone-200 bg-white px-3 py-2">
+        <span class="font-bold text-sm text-[#14532D]">${esc(crop)}</span>
+        <span class="text-sm font-extrabold text-[#78350F]">$${Number(price).toLocaleString('en-AU')} <span class="text-xs font-semibold text-stone-500">AUD/t</span></span>
+      </div>`).join('');
+
+    el.innerHTML = `
+      <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+        <p class="text-sm text-stone-700 leading-snug">
+          Reference farm-gate grain and forage prices (AUD per tonne) used to calculate expected gross value across the Murray–Darling Basin.
+        </p>
+        <span class="relative inline-flex items-center gap-1.5 group cursor-help rounded-full bg-amber-100 border border-amber-300 px-2.5 py-1 text-xs font-extrabold text-amber-900 select-none" tabindex="0">
+          <span>Source ⓘ</span>
+          <span role="tooltip" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl bg-[#14532D] text-white text-xs font-normal leading-relaxed p-3 shadow-xl border border-emerald-800">
+            5-year rolling Australian farm-gate price benchmarks compiled from ABARES Australian Crop Reports and GRDC Farm Gross Margin Guides (NSW/VIC/SA).
+          </span>
+        </span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+        ${cards}
+      </div>
+      <p class="text-xs text-stone-600 bg-amber-50/80 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+        <strong>Note:</strong> Estimated gross income per hectare (AUD/ha/yr) is calculated before variable input costs, based on typical Australian farm-gate grain prices and the expected harvest.
+      </p>`;
+  }
+  
   function renderEthics() {
     const meta = state.meta || FALLBACK_META;
     let fi = (meta.feature_importances || []).filter(f => f && isNum(f.importance));
@@ -1049,6 +1097,7 @@ function cellLng(c) {
     renderScore();
     renderCalendar();
     renderReadings();
+    renderPrices();
     renderEthics();
     updateLabUI();
   }
