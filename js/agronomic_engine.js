@@ -152,7 +152,7 @@
     Barley: [10, 45],
     Canola: [20, 55],
     Chickpea: [25, 65],
-    Lupin: [3, 28],
+    Lupin: [3, 22],
     'Field Pea': [15, 50],
     'Forage Sorghum': [25, 65]
   };
@@ -395,6 +395,7 @@
     var issues = [];
     if (crop === 'Chickpea' && p < 5.8) issues.push('Chickpea is sensitive to acidity below pH 5.8');
     if (crop === 'Canola' && p < 5.3) issues.push('Canola loses vigour below pH 5.3');
+    if (crop === 'Canola' && p > 8.0) issues.push('Canola faces micronutrient lockup above pH 8.0');
     if (crop === 'Barley' && p < 5.5) issues.push('Barley is acid-sensitive below pH 5.5');
     if (crop === 'Wheat' && p < 4.8) issues.push('Wheat suffers aluminium toxicity below pH 4.8');
     if (crop === 'Lupin' && p > 6.8) issues.push('Lupin prefers pH below 6.8');
@@ -583,17 +584,39 @@
   }
 
   function buildSoilNote(sim, pH, clay) {
-    var head = 'Soil pH (' + num(pH, 6).toFixed(1) + ' ' + CACL2 + ') and clay content (' + Math.round(num(clay, 25)) + '%)';
+    var p = num(pH, 6);
+    var c = num(clay, 25);
+    var head = 'Soil pH (' + p.toFixed(1) + ' ' + CACL2 + ') and clay content (' + Math.round(c) + '%)';
     var hasIssue = sim.issues.length > 0;
     var hasLupin = sim.crops.indexOf('Lupin') !== -1;
     if (!hasIssue) {
       var note = head + ' suit this rotation';
-      if (hasLupin && pH < 6.0) note += ', and the acidic profile favours Lupin';
+      if (hasLupin && p < 6.0) note += ', and the acidic profile favours Lupin';
       return { status: 'good', note: note + '.' };
     }
-    return {
+
+    var issueText = sim.issues.slice(0, 2).join('; ');
+    var tips = [];
+    if (issueText.indexOf('below pH') !== -1) {
+      tips.push('consider applying agricultural lime ahead of sowing and consult a local agronomist on target pH rates');
+    }
+    if (issueText.indexOf('above pH') !== -1 || issueText.indexOf('alkaline') !== -1) {
+      tips.push('ask a local agronomist about alkaline-tolerant varieties and zinc or manganese nutrition');
+    }
+    if (issueText.indexOf('lighter soil') !== -1) {
+      tips.push('use well-drained paddocks to avoid waterlogging, or confirm suitability with an agronomist');
+    }
+    if (issueText.indexOf('heavier soil') !== -1) {
+      tips.push('retain crop stubble to hold topsoil moisture and confirm suitability with an agronomist');
+    }
+
+var advice = tips.length > 0
+      ? ' Recommended step: ' + tips.join('; ') + '.'
+      : '';
+
+      return {
       status: 'caution',
-      note: head + ' are a marginal fit: ' + sim.issues.slice(0, 2).join('; ') + '.'
+      note: head + ' are a marginal fit: ' + issueText + '.' + advice
     };
   }
 
