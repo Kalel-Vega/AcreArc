@@ -857,99 +857,83 @@
    * 9. FIELD VIEW SUMMARY
    * ------------------------------------------------------------------ */
 
-  function getFieldViewSummary(strategy, baseline, cell, climate) {
-    var clim = normaliseClimate(climate);
-    var c = cell || {};
-    var base = baseline || strategy;
-    var label = CLIMATE_LABEL[clim];
+function getFieldViewSummary(strategy, baseline, cell, climate) {
+  const score = strategy.matchScore ?? 50;
 
-    var overallRating = tierFromScore(num(strategy.matchScore, 0));
+  // 1. Overall Rating (locked strictly to matchScore)
+  const overallRating =
+    score >= 80 ? 'EXCELLENT' :
+    score >= 65 ? 'GOOD' :
+    score >= 50 ? 'AVERAGE' :
+    score >= 35 ? 'NEEDS IMPROVEMENT' : 'POOR';
 
-    // Harvest: blend yield and crop-value change vs baseline
-    var yieldPct = num(strategy.deltaPct, 0);
-    var valuePct = num(strategy.valueDeltaPct, 0);
-    var harvestScore = clamp(62 + (0.5 * yieldPct + 0.5 * valuePct) * 1.5, 0, 100);
-    var harvestRating = tierFromScore(harvestScore);
+  // 2. Harvest & Income Outlook (based on gross value & yield performance)
+  const val = strategy.avgGrossValue ?? 0;
+  const harvestRating =
+    val >= 620 ? 'EXCELLENT' :
+    val >= 500 ? 'GOOD' :
+    val >= 400 ? 'AVERAGE' :
+    val >= 310 ? 'NEEDS IMPROVEMENT' : 'POOR';
 
-    var harvestText =
-      'Expected average ' + num(strategy.avgYield, 0).toFixed(2) + ' t/ha (range ' +
-      num(strategy.yieldRange && strategy.yieldRange[0], 0).toFixed(2) + '\u2013' +
-      num(strategy.yieldRange && strategy.yieldRange[1], 0).toFixed(2) + ') versus ' +
-      num(base.avgYield, 0).toFixed(2) + ' t/ha for your baseline (' + sign(yieldPct, 1) + '%). ' +
-      'Farm-gate value is about $' + Math.round(num(strategy.avgGrossValue, 0)) + '/ha/yr versus $' +
-      Math.round(num(base.avgGrossValue, 0)) + '/ha/yr (' + sign(valuePct, 1) + '%), including nitrogen fertiliser savings. ';
-    if (yieldPct < 0 && valuePct > 0) {
-      harvestText += 'Tonnage is lower, but higher-priced crops more than make up the difference in dollars.';
-    } else if (yieldPct > 0 && valuePct > 0) {
-      harvestText += 'Both tonnage and crop value improve on the baseline.';
-    } else if (yieldPct > 0 && valuePct <= 0) {
-      harvestText += 'Tonnage improves, but lower-priced crops hold back the dollar return.';
-    } else {
-      harvestText += 'Returns sit at or below the baseline, so the gain here is agronomic rather than financial.';
-    }
+  const HARVEST_COPY = {
+    'EXCELLENT': 'Strong financial return: high-value crops and solid yields deliver top farm-gate income across this sequence.',
+    'GOOD': 'Dependable return: balanced yields and strong crop prices provide a healthy gross margin per hectare.',
+    'AVERAGE': 'Steady, moderate return: grain yields and crop prices sit in a typical mid-range bracket for this region.',
+    'NEEDS IMPROVEMENT': 'Tighter margin outlook: lower expected yields or softer grain prices limit overall paddock income.',
+    'POOR': 'Weak return outlook: low projected yields and modest crop prices create high financial risk.'
+  };
 
-    // Drought resilience
-    var waterBar = num(strategy.fitBars && strategy.fitBars.water, 50);
-    var droughtRating = tierFromScore(waterBar);
-    var hasSorghum = strategy.crops.indexOf('Forage Sorghum') !== -1;
-    var droughtText =
-      label + ' outlook with ' + Math.round(num(c.annual_rain_mm, 0)) + ' mm annual rain, root-zone moisture at ' +
-      num(c.sm_rootzone, 0).toFixed(2) + ' m\u00b3/m\u00b3 and ' + Math.round(num(c.heatwave_days_yr, 0)) +
-      ' heatwave days a year. ';
-    if (clim === 'el_nino') {
-      droughtText += 'El Ni\u00f1o raises dry-spring risk, so drought-tolerant crops and water-use efficiency count for more. ';
-    } else if (clim === 'la_nina') {
-      droughtText += 'La Ni\u00f1a brings wetter conditions, which relieves moisture stress but raises waterlogging and disease pressure. ';
-    }
-    if (hasSorghum) {
-      if (clim === 'la_nina' || num(c.sm_rootzone, 0) >= 0.22) {
-        droughtText += 'The summer Forage Sorghum phase clears its moisture gate (root zone \u2265 0.22 or La Ni\u00f1a).';
-      } else {
-        droughtText += 'The summer Forage Sorghum phase is moisture-limited because the root zone is below 0.22.';
-      }
-    } else {
-      droughtText += 'Water-use efficiency of this sequence is rated ' + droughtRating.toLowerCase() + ' for these conditions.';
-    }
+  // 3. Drought & Weather Reliability (based on water fit & climate scenario)
+  const waterFit = strategy.fitBars?.water ?? 50;
+  const droughtRating =
+    waterFit >= 80 ? 'EXCELLENT' :
+    waterFit >= 65 ? 'GOOD' :
+    waterFit >= 50 ? 'AVERAGE' :
+    waterFit >= 35 ? 'NEEDS IMPROVEMENT' : 'POOR';
 
-    // Soil health
-    var soilBar = num(strategy.fitBars && strategy.fitBars.soil, 50);
-    var soilPts = num(strategy.scoreBreakdown && strategy.scoreBreakdown.soilPoints, 10);
-    var soilRating = tierFromScore(clamp(0.6 * soilBar + 0.4 * soilPts * 5, 0, 100));
-    var nb = num(strategy.nBalance, 0);
-    var soilText =
-      'Nitrogen balance over the rotation is ' + sign(nb, 0) + ' kg N/ha (' +
-      sign(num(strategy.nDeltaVsBaseline, 0), 0) + ' vs baseline), with ' +
-      Math.round(num(strategy.legumeCredit, 0)) + ' kg N/ha of legume credit; the profile moves from ' +
-      Math.round(num(strategy.startN, 0)) + ' to ' + Math.round(num(strategy.endN, 0)) + ' kg N/ha. ' +
-      (strategy.soilMatchNote || '');
+  const DROUGHT_COPY = {
+    'EXCELLENT': 'Strong seasonal resilience: water-efficient crops and deep root recovery handle dry spells and heat reliably.',
+    'GOOD': 'Reliable weather fit: makes good use of stored soil moisture and copes well with typical seasonal heat.',
+    'AVERAGE': 'Fair weather fit: performs well in typical conditions, though hot or dry finishes may trim late grain fill.',
+    'NEEDS IMPROVEMENT': 'Moisture-sensitive sequence: higher water demand or heat sensitivity increases risk during dry spells.',
+    'POOR': 'High weather risk: poorly suited to local moisture and heat patterns, with strong potential for drought stress.'
+  };
 
-    // Action takeaway
-    var crops = strategy.crops.join(ARROW);
-    var actionTakeaway;
-    if (overallRating === 'EXCELLENT') {
-      actionTakeaway = 'EXCELLENT match \u2014 commit to ' + crops + ' and plan seed, rhizobia and herbicide programs now.';
-    } else if (overallRating === 'GOOD') {
-      actionTakeaway = 'GOOD match \u2014 ' + crops + ' is a sound plan; test paddock pH and deep N before final sowing decisions.';
-    } else if (overallRating === 'AVERAGE') {
-      actionTakeaway = 'AVERAGE match \u2014 ' + crops + ' is workable, but trial it on one paddock first and review the soil-fit warnings.';
-    } else if (overallRating === 'NEEDS IMPROVEMENT') {
-      actionTakeaway = 'NEEDS IMPROVEMENT \u2014 ' + crops + ' only partly suits this paddock; consider liming or a different break crop.';
-    } else {
-      actionTakeaway = 'POOR match \u2014 avoid ' + crops + ' on this paddock under current conditions and choose another rotation.';
-    }
+  // 4. Soil & Nitrogen Health (based on nitrogen balance & legume credit; Soil Match box handles pH/clay warnings separately)
+  const nBal = strategy.nBalance ?? 0;
+  const soilRating =
+    nBal >= 40 ? 'EXCELLENT' :
+    nBal >= 0 ? 'GOOD' :
+    nBal >= -35 ? 'AVERAGE' :
+    nBal >= -70 ? 'NEEDS IMPROVEMENT' : 'POOR';
 
-    return {
-      overallRating: overallRating,
-      harvestRating: harvestRating,
-      harvestText: harvestText,
-      droughtRating: droughtRating,
-      droughtText: droughtText,
-      soilRating: soilRating,
-      soilText: soilText,
-      actionTakeaway: actionTakeaway
-    };
-  }
+  const SOIL_COPY = {
+    'EXCELLENT': 'Strong soil builder: legume crops bank extra nitrogen for following cereals and support healthy soil structure.',
+    'GOOD': 'Positive soil trend: nitrogen-fixing break crops offset nutrient removal and help suppress root-disease carryover.',
+    'AVERAGE': 'Holds soil steady: balances nutrient removal reasonably well, though standard nitrogen top-ups remain important.',
+    'NEEDS IMPROVEMENT': 'Draws down soil nitrogen: heavy cereal or oilseed demand leaves lower fertility unless extra fertilizer is applied.',
+    'POOR': 'Heavy nutrient drain: repeated cereal cropping depletes soil nitrogen reserves and increases root-disease pressure.'
+  };
 
+  // 5. Next Step on Farm (actionable sowing step for Year 1)
+  const firstCrop = (strategy.crops && strategy.crops[0]) ? strategy.crops[0] : 'Wheat';
+  const secondCrop = (strategy.crops && strategy.crops[1]) ? strategy.crops[1] : null;
+  const isSummerFirst = firstCrop === 'Forage Sorghum';
+  const sowWindow = isSummerFirst ? 'late spring to early summer when subsoil moisture is available' : 'late autumn (April to May)';
+  const followUp = secondCrop ? `, setting up a clean paddock for ${secondCrop} next year.` : '.';
+  const actionTakeaway = `Sow ${firstCrop} in ${sowWindow}${followUp}`;
+
+  return {
+    overallRating,
+    harvestRating,
+    harvestText: HARVEST_COPY[harvestRating],
+    droughtRating,
+    droughtText: DROUGHT_COPY[droughtRating],
+    soilRating,
+    soilText: SOIL_COPY[soilRating],
+    actionTakeaway
+  };
+}
   /* ------------------------------------------------------------------ *
    * 10. MONTHLY CALENDAR
    * ------------------------------------------------------------------ */
