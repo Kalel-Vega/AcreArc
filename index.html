@@ -698,6 +698,11 @@ function cellLng(c) {
   };
   const rankTag = s => s.rank === 1 ? '#1 Top Pick' : '#' + s.rank;
   const scorePill = (s, big) => {
+    if (state.view !== 'data') return '';
+    const v = isNum(s.matchScore) ? Math.round(s.matchScore) : null;
+    return `<span class="flex-none inline-flex items-baseline gap-1 rounded-xl ${s.rank === 1 ? 'bg-[#D97706]' : 'bg-[#14532D]'} text-white px-3 py-1.5 shadow-sm" aria-label="Score ${v == null ? 'not available' : v + ' out of 100'}">
+      <span class="${big ? 'text-3xl' : 'text-2xl'} font-extrabold leading-none">${v == null ? '—' : v}</span><span class="text-sm font-bold opacity-90">/ 100</span></span>`;
+  };
     const v = isNum(s.matchScore) ? Math.round(s.matchScore) : null;
     return `<span class="flex-none inline-flex items-baseline gap-1 rounded-xl ${s.rank === 1 ? 'bg-[#D97706]' : 'bg-[#14532D]'} text-white px-3 py-1.5 shadow-sm" aria-label="Score ${v == null ? 'not available' : v + ' out of 100'}">
       <span class="${big ? 'text-3xl' : 'text-2xl'} font-extrabold leading-none">${v == null ? '—' : v}</span><span class="text-sm font-bold opacity-90">/ 100</span></span>`;
@@ -861,9 +866,9 @@ function cellLng(c) {
     const sb = s.scoreBreakdown || {};
     const prio = isNum(sb.priorityPoints) ? sb.priorityPoints : sb.sustainabilityPoints;
     const rows = [
-      { label: 'Random Forest Yield & Tree Confidence', share: '50%', val: sb.rfPoints, max: 50, color: 'bg-[#166534]' },
+      { label: 'Random Forest Yield & Tree Confidence', share: '40%', val: sb.rfPoints, max: 40, color: 'bg-[#166534]' },
       { label: 'Soil pH / Clay Fit', share: '20%', val: sb.soilPoints, max: 20, color: 'bg-[#D97706]' },
-      { label: 'Priority-Weighted Water & Nitrogen Sustainability', share: '30%', val: prio, max: 30, color: 'bg-[#B45309]' }
+      { label: 'Priority-Weighted Water & Nitrogen Sustainability', share: '40%', val: prio, max: 40, color: 'bg-[#B45309]' }
     ];
     const total = isNum(s.matchScore) ? s.matchScore : rows.reduce((a, b) => a + (isNum(b.val) ? b.val : 0), 0);
     $('#bodyScore').innerHTML = `
